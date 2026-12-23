@@ -18,7 +18,10 @@ vpn() {
       echo -n "Connecting"
       for i in {1..60}; do
         if "$_pritunl_bin" list 2>/dev/null | grep -q "$id.*Connected"; then
-          echo; echo "VPN up"; return 0
+          echo; echo "VPN up"
+          # Drop Chrome's stale sockets and DNS cache; Chrome restarts this process itself.
+          pkill -f 'Google Chrome Helper.*network\.mojom\.NetworkService' && echo "Chrome network reset"
+          return 0
         fi
         echo -n "."; sleep 1
       done
